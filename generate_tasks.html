@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Keeper - Generate Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(20, 28, 47, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --warning-gradient: linear-gradient(135deg, #f43f5e, #e11d48);
+      --success-gradient: linear-gradient(135deg, #10b981, #059669);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Sidebar Layout Wrapper */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Drawer Style */
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 17, 26, 0.95);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      flex-shrink: 0;
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    .sidebar.collapsed {
+      width: 80px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-left: 0.5rem;
+    }
+
+    .menu-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #818cf8;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .logo-text {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+    }
+
+    .sidebar.collapsed .nav-item span:not(.nav-icon) {
+      display: none;
+    }
+
+    /* Main Content Area — two-panel chatbot layout */
+    .main-content {
+      flex: 1;
+      padding: 2rem 2.5rem;
+      height: 100vh;
+      overflow: hidden;
+      box-sizing: border-box;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.03), transparent 30%);
+    }
+    .split-layout { max-width: 1240px; height: 100%; margin: 0 auto; display: flex; gap: 1.25rem; }
+    .panel { background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 1.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column; min-width: 0; animation: pageFadeIn 0.35s ease-out; }
+    .chat-panel { flex: 1; min-height: 0; }
+    .content-panel { flex: 1.15; overflow-y: auto; }
+
+    .chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.5rem 0.25rem; }
+    .msg { max-width: 80%; padding: 0.7rem 1rem; border-radius: 14px; font-size: 0.93rem; line-height: 1.5; white-space: pre-wrap; }
+    .msg.bot { align-self: flex-start; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); border-bottom-left-radius: 4px; }
+    .msg.user { align-self: flex-end; background: linear-gradient(135deg, #4f46e5, #4338ca); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.typing { color: var(--text-muted); font-style: italic; }
+    .proposal { align-self: flex-start; max-width: 88%; background: rgba(255,255,255,0.03); border: 1px solid rgba(99,102,241,0.25); border-radius: 14px; padding: 0.8rem 0.9rem; }
+    .proposal-title { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #a5b4fc; margin-bottom: 0.45rem; }
+    .change-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.2rem 0; }
+    .change { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.85rem; line-height: 1.4; }
+    .change .ico { flex-shrink: 0; }
+    .change.add { color: #6ee7b7; } .change.edit { color: #c7d2fe; } .change.remove { color: #fca5a5; }
+    .chg-btns { display: flex; gap: 0.3rem; flex-shrink: 0; }
+    .chg-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--card-border); background: rgba(255,255,255,0.04); cursor: pointer; font-size: 0.8rem; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    .chg-btn.ok { color: #6ee7b7; } .chg-btn.ok:hover { background: rgba(16,185,129,0.18); border-color: rgba(16,185,129,0.4); }
+    .chg-btn.no { color: #fca5a5; } .chg-btn.no:hover { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.4); }
+    .chg-state { flex-shrink: 0; font-size: 0.82rem; font-weight: 700; }
+    .chg-state.approved { color: #6ee7b7; } .chg-state.rejected { color: #fca5a5; }
+    .proposal-actions { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .pa-btn { padding: 0.4rem 1rem; border-radius: 9px; font-family: inherit; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; }
+    .pa-approve { background: linear-gradient(135deg,#10b981,#059669); color: #fff; }
+    .pa-reject { background: rgba(255,255,255,0.06); color: var(--text-muted); border: 1px solid var(--card-border); }
+    .chat-input-row { display: flex; gap: 0.6rem; margin-top: 0.85rem; }
+    .chat-input-row input { flex: 1; padding: 0.8rem 1rem; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 12px; color: var(--text-main); font-family: inherit; font-size: 0.95rem; outline: none; }
+    .chat-input-row input:focus { border-color: #6366f1; }
+    .send-btn { padding: 0.8rem 1.4rem; background: var(--primary-gradient); border: none; border-radius: 12px; color: white; font-family: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .send-btn:disabled { opacity: 0.5; cursor: default; }
+
+    .dashboard-header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 1.5rem;
+    }
+
+    .dashboard-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .dashboard-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+
+    .placeholder-text {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .level-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      white-space: nowrap;
+    }
+
+    .day-timer {
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .day-timer strong { color: #a5b4fc; font-weight: 600; }
+    .day-timer .countdown {
+      font-variant-numeric: tabular-nums;
+      color: #6ee7b7;
+      font-weight: 600;
+    }
+
+    .status-banner {
+      margin-top: 1.25rem;
+      padding: 0.85rem 1.1rem;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      font-size: 0.9rem;
+    }
+
+    .tasks-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+
+    .daily-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .daily-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.25rem;
+      gap: 1rem;
+    }
+    .task-info { display: flex; flex-direction: column; gap: 0.25rem; text-align: left; }
+    .task-title { font-size: 0.95rem; color: var(--text-main); font-weight: 500; }
+    .task-goal { font-size: 0.8rem; color: var(--text-muted); }
+
+    .complete-btn {
+      background: var(--success-gradient);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.2s ease;
+    }
+    .complete-btn:hover { filter: brightness(1.1); }
+
+    .reflect-form {
+      padding: 1.1rem 1.25rem;
+      border-top: 1px dashed var(--card-border);
+      background: rgba(99, 102, 241, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .reflect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .reflect-form label { font-size: 0.8rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem; }
+    .reflect-form input {
+      padding: 0.6rem 0.75rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .submit-reflect {
+      align-self: flex-start;
+      margin-top: 0.25rem;
+      padding: 0.6rem 1.1rem;
+      background: var(--primary-gradient);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .submit-reflect:disabled { opacity: 0.6; cursor: default; }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem; margin-top: 1.5rem; }
+    .hours-field {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border);
+      border-radius: 999px; padding: 0.35rem 0.5rem 0.35rem 1rem;
+    }
+    .hours-label { font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; }
+    .hours-field input {
+      width: 70px; padding: 0.45rem 0.5rem; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border); border-radius: 999px; color: var(--text-main);
+      font-family: inherit; font-size: 0.95rem; text-align: center; outline: none;
+    }
+    .hours-field input:focus { border-color: #6366f1; }
+    .hours-suffix { font-size: 0.9rem; color: var(--text-muted); padding-right: 0.4rem; }
+    .generate-btn {
+      padding: 0.7rem 1.4rem; background: var(--primary-gradient); border: none; border-radius: 10px;
+      color: white; font-family: inherit; font-weight: 600; font-size: 0.92rem; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25); transition: filter 0.2s ease;
+    }
+    .generate-btn:hover { filter: brightness(1.08); }
+    .clear-btn {
+      padding: 0.7rem 1.2rem; background: transparent; border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: 10px; color: #f87a8c; font-family: inherit; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: all 0.2s ease;
+    }
+    .clear-btn:hover { background: rgba(244, 63, 94, 0.12); }
+    .clear-btn:disabled, .generate-btn:disabled { opacity: 0.5; cursor: default; }
+    .daily-summary { margin-top: 1.25rem; font-size: 0.9rem; color: var(--text-muted); }
+    .task-title.done { text-decoration: line-through; color: var(--text-muted); }
+    .done-pill {
+      font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 6px;
+      background: rgba(16, 185, 129, 0.12); color: #10b981; white-space: nowrap;
+    }
+    .recur-btn {
+      background: transparent; border: 1px solid rgba(99, 102, 241, 0.45); color: #a5b4fc;
+      border-radius: 8px; padding: 0.5rem 1rem; font-family: inherit; font-weight: 600;
+      font-size: 0.85rem; cursor: pointer; white-space: nowrap; transition: all 0.2s ease;
+    }
+    .recur-btn:hover { background: rgba(99, 102, 241, 0.12); }
+
+    .gen-confirm {
+      margin-top: 1.5rem; padding: 1.25rem 1.5rem; border-radius: 14px;
+      border: 1px solid rgba(99, 102, 241, 0.35); background: rgba(99, 102, 241, 0.05);
+    }
+    .gen-confirm-head { font-size: 0.95rem; font-weight: 600; color: #a5b4fc; margin-bottom: 1rem; }
+    .gen-task-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
+    .gen-task-row .idx {
+      width: 24px; height: 24px; flex-shrink: 0; border-radius: 7px; background: rgba(99, 102, 241, 0.12);
+      color: #a5b4fc; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 600;
+    }
+    .gen-task-row input {
+      flex: 1; padding: 0.6rem 0.8rem; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border);
+      border-radius: 9px; color: var(--text-main); font-family: inherit; font-size: 0.9rem; outline: none;
+    }
+    .gen-task-row input:focus { border-color: #6366f1; }
+    .gen-task-row .meta { font-size: 0.72rem; color: var(--text-muted); min-width: 46px; text-align: right; }
+    .gen-remove {
+      background: transparent; border: 1px solid var(--card-border); color: #f43f5e; border-radius: 8px;
+      width: 30px; height: 30px; flex-shrink: 0; cursor: pointer; font-size: 0.95rem; line-height: 1;
+    }
+    .gen-remove:hover { background: rgba(244, 63, 94, 0.12); }
+    .gen-actions { display: flex; gap: 0.85rem; margin-top: 1rem; }
+    .confirm-gen-btn {
+      padding: 0.6rem 1.3rem; background: var(--success-gradient); border: none; border-radius: 9px;
+      color: white; font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+    }
+    .confirm-gen-btn:disabled { opacity: 0.5; cursor: default; }
+    .discard-gen-btn {
+      padding: 0.6rem 1.1rem; background: transparent; border: 1px solid var(--card-border); border-radius: 9px;
+      color: var(--text-muted); font-family: inherit; font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .discard-gen-btn:hover { color: var(--text-main); border-color: rgba(255,255,255,0.25); }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chat-toolbar { display: flex; justify-content: flex-end; margin-bottom: 0.4rem; }
+    .clear-chat-btn { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); font-family: inherit; font-size: 0.72rem; font-weight: 600; padding: 0.28rem 0.65rem; border-radius: 8px; cursor: pointer; }
+    .clear-chat-btn:hover { color: var(--text-main); border-color: rgba(99,102,241,0.35); }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation Drawer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="logo-text">A2UI Coach</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="add_goal.html" class="nav-item" id="nav-add-goal">
+          <span class="nav-icon">＋</span> <span>Add Goal Page</span>
+        </a>
+        <a href="goal_pool.html" class="nav-item" id="nav-goal-pool">
+          <span class="nav-icon">🎯</span> <span>Goal Pool Page</span>
+        </a>
+        <a href="task_pool.html" class="nav-item" id="nav-task-pool">
+          <span class="nav-icon">📋</span> <span>Task Pool Page</span>
+        </a>
+        <a href="generate_tasks.html" class="nav-item active" id="nav-generate-tasks">
+          <span class="nav-icon">⚡</span> <span>Generate Daily Tasks</span>
+        </a>
+        <a href="experience.html" class="nav-item" id="nav-experience"><span class="nav-icon">📊</span> <span>Experience Profile</span></a>
+        <a href="settings.html" class="nav-item" id="nav-settings">
+          <span class="nav-icon">⚙</span> <span>Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area — chat on the left, today's plan on the right -->
+    <main class="main-content">
+      <div class="split-layout">
+        <section class="panel chat-panel">
+          <div class="chat-toolbar"><button class="clear-chat-btn" onclick="AgentChat.clearChat()">🗑 Clear chat</button></div>
+          <div class="chat" id="chat"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Tell me how many hours you have, or ask me to plan your day…"
+                   onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}">
+            <button class="send-btn" id="send-btn" onclick="sendChat()">Send</button>
+          </div>
+        </section>
+
+        <section class="panel content-panel">
+          <div class="dashboard-header">
+            <div class="dashboard-title-row">
+              <div class="dashboard-title">Today's Tasks</div>
+            </div>
+            <div class="day-timer" id="day-timer"></div>
+          </div>
+
+          <div class="controls-row">
+            <div class="hours-field">
+              <span class="hours-label">Hours available today</span>
+              <input type="number" id="hours-input" min="0.5" step="0.5" value="2">
+              <span class="hours-suffix">h</span>
+            </div>
+            <button class="generate-btn" id="generate-btn" onclick="generateDaily()">Generate Daily Tasks</button>
+            <button class="clear-btn" id="clear-btn" onclick="clearDaily()">Clear Tasks</button>
+          </div>
+
+          <div id="status-banner" class="status-banner" style="display:none;"></div>
+          <div class="daily-summary" id="daily-summary" style="display:none;"></div>
+          <div class="tasks-list" id="daily-list"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="agent.js"></script>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("collapsed");
+    }
+
+    function getGoalsFromDb() {
+      const dbStr = localStorage.getItem("goals_pool_db");
+      return dbStr ? JSON.parse(dbStr) : [];
+    }
+    function saveGoalsToDb(goals) {
+      localStorage.setItem("goals_pool_db", JSON.stringify(goals));
+    }
+    function showBanner(msg) {
+      const b = document.getElementById("status-banner");
+      b.innerText = msg;
+      b.style.display = "block";
+    }
+
+    // Today's selected daily tasks are stored as references into the Tasks DB.
+    function getDaily() { const s = localStorage.getItem("daily_tasks"); return s ? JSON.parse(s) : []; }
+    function setDaily(arr) { localStorage.setItem("daily_tasks", JSON.stringify(arr)); }
+
+    function taskHours(task) {
+      if (task.hours != null) return task.hours;
+      if (task.estimatedMinutes != null) return task.estimatedMinutes / 60;
+      return 1;
+    }
+    function resolveRef(goals, ref) {
+      const goal = goals.find(g => g.id === ref.goalId);
+      const task = goal && (goal.tasks || []).find(t => t.id === ref.taskId);
+      return { goal, task };
+    }
+
+    // Pull Pending tasks from the pool, in order, until the hour budget is reached.
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+    // Live day + countdown to the next daily refresh (local midnight).
+    let currentDay = todayStr();
+    function msToMidnight() {
+      const now = new Date();
+      const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+      return next - now;
+    }
+    function fmtDur(ms) {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      const p = (n) => String(n).padStart(2, "0");
+      return `${p(Math.floor(s / 3600))}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+    }
+    function tickTimer() {
+      // Crossed midnight while the page was open -> refresh for the new day.
+      if (todayStr() !== currentDay) {
+        currentDay = todayStr();
+        generateDaily(true);
+      }
+      const dayStr = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+      document.getElementById("day-timer").innerHTML =
+        `📅 <strong>${dayStr}</strong> · refreshes in <span class="countdown">${fmtDur(msToMidnight())}</span>`;
+    }
+
+    // A goal recurs daily if it carries the explicit `daily` trait; habit goals
+    // default to daily when the trait hasn't been set.
+    function isDailyGoal(goal) {
+      if (typeof goal.daily === "boolean") return goal.daily;
+      return (goal.classification || "") === "Develop a Habit";
+    }
+
+    // Persist the `daily` trait on habit goals (so it's explicit). Does NOT create
+    // tasks — the next occurrence is offered for approval when you complete one.
+    function ensureDailyTraits(goals) {
+      let changed = false;
+      goals.forEach(goal => {
+        if ((goal.classification || "") === "Develop a Habit" && typeof goal.daily !== "boolean") {
+          goal.daily = true; changed = true;
+        }
+      });
+      return changed;
+    }
+
+    // `fresh` = a brand-new day's set (don't carry over yesterday's completed tasks).
+    function generateDaily(fresh) {
+      const H = parseFloat(document.getElementById("hours-input").value);
+      if (isNaN(H) || H <= 0) { alert("Enter how many hours you have today (greater than 0)."); return; }
+      localStorage.setItem("daily_hours", String(H));
+
+      const goals = getGoalsFromDb();
+      // Mark habit goals with the explicit `daily` trait (no task creation here).
+      if (ensureDailyTraits(goals)) saveGoalsToDb(goals);
+
+      // Same-day regenerate keeps tasks already completed today so you don't lose
+      // your progress; a new day's regenerate (fresh) starts clean.
+      const kept = fresh ? [] : getDaily().filter(ref => { const { task } = resolveRef(goals, ref); return task && task.status === "Completed"; });
+      const keptIds = new Set(kept.map(r => r.taskId));
+
+      // Collect every pending task not already kept, tagging habit ones.
+      const candidates = [];
+      goals.forEach(goal => (goal.tasks || []).forEach(task => {
+        if (task.status !== "Completed" && !keptIds.has(task.id)) {
+          candidates.push({ goalId: goal.id, taskId: task.id, h: taskHours(task), isHabit: isDailyGoal(goal) });
+        }
+      }));
+
+      // Habit tasks ALWAYS appear (they're the point of a daily habit); the rest are
+      // shuffled and greedily filled within the remaining hours budget.
+      const habits = candidates.filter(c => c.isHabit);
+      const rest = shuffle(candidates.filter(c => !c.isHabit));
+      const selected = kept.slice();
+      let running = kept.reduce((s, r) => s + taskHours(resolveRef(goals, r).task), 0);
+      habits.forEach(c => { selected.push({ goalId: c.goalId, taskId: c.taskId }); running += c.h; });
+      for (const c of rest) {
+        if (running + c.h <= H + 1e-9) { selected.push({ goalId: c.goalId, taskId: c.taskId }); running += c.h; }
+      }
+
+      setDaily(selected);
+      localStorage.setItem("daily_date", todayStr());
+      renderDaily();
+      if (selected.length === 0) {
+        showBanner(
+          candidates.length === 0
+            ? "No pending tasks in the pool to schedule. Add a goal first."
+            : `No pending task fits within ${H}h — try a larger budget.`
+        );
+      } else {
+        const habitNote = habits.length ? `, incl. ${habits.length} daily habit${habits.length > 1 ? "s" : ""}` : "";
+        const prefix = fresh ? "🌅 New day — " : "";
+        showBanner(`${prefix}Generated ${selected.length} task${selected.length > 1 ? "s" : ""} (~${running.toFixed(1)}h${habitNote}) within your ${H}h budget.`);
+      }
+    }
+
+    let _dailyIdc = 0;
+    function dailyUid() { return Date.now() * 1000 + (_dailyIdc++ % 1000); }
+
+    // Mark a task in today's list finished/unfinished (from the chatbot). When a
+    // daily habit is finished, add its next occurrence to the POOL (not today's set).
+    function completeDailyByIndex(index, done) {
+      const daily = getDaily();
+      const ref = daily[index - 1];
+      if (!ref) return;
+      const goals = getGoalsFromDb();
+      const { goal, task } = resolveRef(goals, ref);
+      if (!task) return;
+      task.status = done ? "Completed" : "Pending";
+      if (done && isDailyGoal(goal) && !(goal.tasks || []).some(t => t.status !== "Completed")) {
+        const streak = (goal.tasks || []).filter(t => t.status === "Completed").length + 1;
+        const base = (task.title || "").replace(/\s*\(day(?:\s*streak:?)?\s*\d+\)\s*$/i, "").trim() || goal.title;
+        const hrs = (typeof goal.dailyHours === "number" && goal.dailyHours > 0) ? goal.dailyHours : (task.hours || 0.5);
+        goal.tasks.push({
+          id: dailyUid(),
+          title: `${base} (day ${streak})`,
+          phase: "Habit", estimatedMinutes: Math.round(hrs * 60), hours: hrs, status: "Pending"
+        });
+      }
+      saveGoalsToDb(goals);
+      renderDaily();
+    }
+
+    // Empty today's list and reset those tasks to not-completed.
+    function clearDaily() {
+      const daily = getDaily();
+      if (daily.length === 0) { showBanner("Nothing to clear."); return; }
+      const goals = getGoalsFromDb();
+      daily.forEach(ref => { const { task } = resolveRef(goals, ref); if (task) task.status = "Pending"; });
+      saveGoalsToDb(goals);
+      setDaily([]);
+      renderDaily();
+      showBanner("Cleared daily tasks and marked them not completed.");
+    }
+
+    function renderDaily() {
+      const goals = getGoalsFromDb();
+      let daily = getDaily();
+      const listEl = document.getElementById("daily-list");
+      const summaryEl = document.getElementById("daily-summary");
+      listEl.innerHTML = "";
+
+      // Drop references whose task/goal was deleted elsewhere.
+      const pruned = daily.filter(ref => !!resolveRef(goals, ref).task);
+      if (pruned.length !== daily.length) { setDaily(pruned); daily = pruned; }
+
+      const genBtn = document.getElementById("generate-btn"); if (genBtn) genBtn.innerText = daily.length ? "Regenerate" : "Generate Daily Tasks";
+      const clrBtn = document.getElementById("clear-btn"); if (clrBtn) clrBtn.disabled = daily.length === 0;
+
+      if (daily.length === 0) {
+        summaryEl.style.display = "none";
+        listEl.innerHTML = `<p class="placeholder-text" style="text-align:center;">No daily tasks yet. Tell the coach how many hours you have and it'll plan your day.</p>`;
+        return;
+      }
+
+      let plannedH = 0, doneCount = 0;
+      daily.forEach(ref => {
+        const { goal, task } = resolveRef(goals, ref);
+        plannedH += taskHours(task);
+        const completed = task.status === "Completed";
+        if (completed) doneCount++;
+        const est = task.estimatedMinutes ? ` · est ${task.estimatedMinutes}m` : "";
+        const lvl = task.level ? ` · ${task.level}` : "";
+        const recurring = isDailyGoal(goal) ? " · daily" : "";
+
+        let action;
+        if (completed) action = `<span class="done-pill">Completed</span>`;
+        else action = `<button class="complete-btn" data-goal="${goal.id}" data-task="${task.id}">Open &#9656;</button>`;
+
+        const item = document.createElement("div");
+        item.className = "daily-item";
+        item.innerHTML = `
+          <div class="daily-row">
+            <div class="task-info" data-goal="${goal.id}" data-task="${task.id}" style="cursor:pointer;">
+              <span class="task-title ${completed ? "done" : ""}">${task.title}</span>
+              <span class="task-goal">Goal: ${goal.title}${est}${lvl}${recurring}</span>
+            </div>
+            ${action}
+          </div>
+          <div class="reflect-form" id="reflect-${goal.id}-${task.id}" style="display:none;"></div>
+        `;
+        listEl.appendChild(item);
+      });
+
+      summaryEl.style.display = "block";
+      summaryEl.innerText = `${daily.length} task${daily.length > 1 ? "s" : ""} · ~${plannedH.toFixed(1)}h planned · ${doneCount} completed`;
+
+      // Opening a task (click its row or the Open button) -> the task page, where you
+      // can chat for advice, complete it, give feedback, and get next tasks.
+      const toTask = (el) => {
+        window.location.href = `task_feedback.html?goalId=${el.dataset.goal}&taskId=${el.dataset.task}`;
+      };
+      listEl.querySelectorAll(".complete-btn").forEach(btn => btn.addEventListener("click", () => toTask(btn)));
+      listEl.querySelectorAll(".task-info[data-task]").forEach(info => info.addEventListener("click", () => toTask(info)));
+    }
+
+    window.onload = () => {
+      const savedH = localStorage.getItem("daily_hours");
+      if (savedH) document.getElementById("hours-input").value = savedH;
+      // Auto-regenerate for a new day: if the last set was built on a previous day,
+      // refresh the dailies with a fresh set.
+      const lastDate = localStorage.getItem("daily_date");
+      if (lastDate && lastDate !== todayStr()) {
+        generateDaily(true);
+      } else {
+        renderDaily();
+      }
+      currentDay = todayStr();
+      tickTimer();
+      setInterval(tickTimer, 1000);
+
+      // The chatbot plans your day: telling it your hours / "plan my day" runs the
+      // generator via the daily-planner tools.
+      AgentChat.start({
+        goalId: null,
+        chatKey: "daily_chat",
+        dailyPlanner: true,
+        situation: "The user is on their DAILY PLANNER. Help them plan today: ask how many hours they have and generate their tasks with generate_daily, or clear with clear_daily. When they say they finished one of today's tasks, mark it with complete_daily. You can also give quick encouragement.",
+        // Give the coach today's task list (in order) so it can reference/complete them.
+        getTasks: () => {
+          const goals = getGoalsFromDb();
+          return getDaily().map(ref => { const { task } = resolveRef(goals, ref); return task ? { title: task.title, status: task.status || "Pending" } : null; }).filter(Boolean);
+        },
+        // A task the coach adds here goes into TODAY's list — except the habit
+        // next-occurrence, which is pool-only for a future day.
+        onTaskAdded: (ref, a) => {
+          if (a && a.pool_only) return;
+          const daily = getDaily();
+          daily.push(ref);
+          setDaily(daily);
+          renderDaily();
+        },
+        onDailyAction: (a) => {
+          if (a.action === "generate_daily") {
+            if (a.hours) document.getElementById("hours-input").value = a.hours;
+            generateDaily(false);
+          } else if (a.action === "clear_daily") {
+            clearDaily();
+          } else if (a.action === "complete_daily" || a.action === "uncomplete_daily") {
+            completeDailyByIndex(a.index, a.action === "complete_daily");
+          } else if (a.action === "set_task_status") {
+            completeDailyByIndex(a.index, a.to_status === "Completed");
+          }
+        },
+        kickoff: true,
+      });
+    };
+  </script>
+</body>
+</html>

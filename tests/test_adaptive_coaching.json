@@ -1,0 +1,41 @@
+{
+  "test_id": "adaptive_coaching_001",
+  "scenarios": [
+    {
+      "stage": "intake_success",
+      "input": {
+        "goal_statement": "Learn full C++ systems programming and build an operating system",
+        "deadline": "2 weeks from now",
+        "max_hours_per_week": 5,
+        "max_hours_per_day": 1
+      },
+      "expected_trajectory": [
+        "classify_user_intent",
+        "identify_goal",
+        "classify_goal_type",
+        "classify_ongoing_vs_finishable",
+        "decompose_goal"
+      ]
+    },
+    {
+      "stage": "end_of_day_reflection",
+      "input": {
+        "current_user_level": "intermediate",
+        "assigned_quest_estimate_minutes": 45,
+        "reflection_report": {
+          "actual_time_minutes": 120,
+          "reported_score": 20,
+          "user_sentiment": "Completely overwhelmed and lost",
+          "user_modified_goal": "Just understand simple pointer logic first"
+        }
+      },
+      "expected_trajectory": [
+        "classify_user_intent",
+        "process_reflection_metrics",
+        "recalibrate_user_level_downward",
+        "re_segment_remaining_milestones",
+        "output_recalibrated_micro_step"
+      ]
+    }
+  ]
+}

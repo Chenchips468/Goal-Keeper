@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Keeper - Task Pool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(20, 28, 47, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --warning-gradient: linear-gradient(135deg, #f43f5e, #e11d48);
+      --success-gradient: linear-gradient(135deg, #10b981, #059669);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    /* Sidebar Layout Wrapper */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Drawer Style */
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 17, 26, 0.95);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      flex-shrink: 0;
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    .sidebar.collapsed {
+      width: 80px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-left: 0.5rem;
+    }
+
+    .menu-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #818cf8;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .logo-text {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+    }
+
+    .sidebar.collapsed .nav-item span:not(.nav-icon) {
+      display: none;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 2.5rem;
+      height: 100vh;
+      overflow-y: auto;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.03), transparent 30%);
+      box-sizing: border-box;
+    }
+
+    .dashboard-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      animation: pageFadeIn 0.35s ease-out;
+    }
+
+    .dashboard-header {
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 1.5rem;
+    }
+
+    .dashboard-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .dashboard-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.5px;
+    }
+
+    .placeholder-text {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-top: 1.5rem;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.25rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .task-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(99, 102, 241, 0.2);
+    }
+    .task-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      text-align: left;
+    }
+    .task-title {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .task-goal {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .task-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(156, 163, 175, 0.1);
+      color: var(--text-muted);
+    }
+    .task-status.completed {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation Drawer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="logo-text">A2UI Coach</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="add_goal.html" class="nav-item" id="nav-add-goal">
+          <span class="nav-icon">＋</span> <span>Add Goal Page</span>
+        </a>
+        <a href="goal_pool.html" class="nav-item" id="nav-goal-pool">
+          <span class="nav-icon">🎯</span> <span>Goal Pool Page</span>
+        </a>
+        <a href="task_pool.html" class="nav-item active" id="nav-task-pool">
+          <span class="nav-icon">📋</span> <span>Task Pool Page</span>
+        </a>
+        <a href="generate_tasks.html" class="nav-item" id="nav-generate-tasks">
+          <span class="nav-icon">⚡</span> <span>Generate Daily Tasks</span>
+        </a>
+        <a href="experience.html" class="nav-item" id="nav-experience"><span class="nav-icon">📊</span> <span>Experience Profile</span></a>
+        <a href="settings.html" class="nav-item" id="nav-settings">
+          <span class="nav-icon">⚙</span> <span>Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <div class="dashboard-title-row">
+            <div class="dashboard-title">Task Pool Page</div>
+          </div>
+        </div>
+        <div class="tasks-list" id="global-task-pool-list">
+          <!-- All tasks from all goals rendered here -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("collapsed");
+    }
+
+    function getGoalsFromDb() {
+      const dbStr = localStorage.getItem("goals_pool_db");
+      return dbStr ? JSON.parse(dbStr) : [];
+    }
+
+    function renderGlobalTaskPool() {
+      const listEl = document.getElementById("global-task-pool-list");
+      if (!listEl) return;
+
+      const goals = getGoalsFromDb();
+      listEl.innerHTML = "";
+
+      const taskRow = (goal, task) => {
+        const itemEl = document.createElement("div");
+        itemEl.className = "task-item";
+        itemEl.onclick = () => { window.location.href = `task_detail.html?goalId=${goal.id}&taskId=${task.id}`; };
+        itemEl.innerHTML = `
+          <div class="task-info">
+            <span class="task-title">${task.title}</span>
+            <span class="task-goal">Goal: ${goal.title}</span>
+          </div>
+          <span class="task-status ${task.status === 'Completed' ? 'completed' : ''}">${task.status}</span>`;
+        return itemEl;
+      };
+      const heading = (text) => {
+        const h = document.createElement("div");
+        h.style.cssText = "font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#818cf8;margin:0.6rem 0 0.2rem;width:100%;";
+        h.textContent = text;
+        return h;
+      };
+
+      // Active pool (pending) vs a separate Completed archive — completed tasks are
+      // never scheduled again, so they live in their own section.
+      const active = [], done = [];
+      goals.forEach(goal => (goal.tasks || []).forEach(task => {
+        (task.status === "Completed" ? done : active).push({ goal, task });
+      }));
+
+      if (active.length === 0 && done.length === 0) {
+        listEl.innerHTML = `<p class="placeholder-text" style="text-align: center; width: 100%;">No tasks found in the task pool. Create tasks inside a specific goal details page first!</p>`;
+        return;
+      }
+
+      listEl.appendChild(heading(`Active pool (${active.length})`));
+      if (active.length) active.forEach(({ goal, task }) => listEl.appendChild(taskRow(goal, task)));
+      else { const p = document.createElement("p"); p.className = "placeholder-text"; p.style.cssText = "width:100%;"; p.textContent = "No active tasks — all done!"; listEl.appendChild(p); }
+
+      if (done.length) {
+        listEl.appendChild(heading(`Completed (${done.length})`));
+        done.forEach(({ goal, task }) => listEl.appendChild(taskRow(goal, task)));
+      }
+    }
+
+    window.onload = () => {
+      renderGlobalTaskPool();
+    };
+  </script>
+</body>
+</html>

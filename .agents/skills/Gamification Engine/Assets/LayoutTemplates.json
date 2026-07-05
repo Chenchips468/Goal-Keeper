@@ -1,0 +1,21 @@
+{
+  "version": "0.9",
+  "updateComponents": {
+    "surfaceId": "main_dashboard",
+    "components": [
+      { "id": "root", "component": "Column", "children": ["header_card", "quest_card", "input_surface"] },
+      { "id": "header_card", "component": "Card", "child": "header_layout" },
+      { "id": "header_layout", "component": "Row", "children": ["user_level", "xp_bar", "streak_counter"] },
+      { "id": "user_level", "component": "Text", "text": "Level 1", "variant": "h1" },
+      { "id": "xp_bar", "component": "Slider", "value": 0, "max": 100 },
+      { "id": "streak_counter", "component": "Text", "text": "🔥 0 Day Streak" },
+      { "id": "quest_card", "component": "Card", "child": "quest_layout" },
+      { "id": "quest_layout", "component": "Column", "children": ["quest_title", "quest_timer", "complete_button"] },
+      { "id": "quest_title", "component": "Text", "text": "Daily Quest: Define Your Goal", "variant": "h2" },
+      { "id": "quest_timer", "component": "Text", "text": "Estimated Time: 0-3 Hours" },
+      { "id": "complete_button", "component": "Button", "child": "btn_label", "action": { "event": { "name": "complete_quest" } } },
+      { "id": "btn_label", "component": "Text", "text": "Turn In Quest (Claim XP)" },
+      { "id": "input_surface", "component": "TextField", "placeholder": "Enter progress report or new vague goal..." }
+    ]
+  }
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Keeper - Add Goal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(20, 28, 47, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --warning-gradient: linear-gradient(135deg, #f43f5e, #e11d48);
+      --success-gradient: linear-gradient(135deg, #10b981, #059669);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .form-panel {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 2rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      max-width: 500px;
+    }
+
+    .form-panel h2 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: #818cf8;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 0.75rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .form-group textarea {
+      width: 100%;
+      padding: 0.85rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .form-group textarea:focus {
+      border-color: #6366f1;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 0.95rem;
+      background: var(--primary-gradient);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+      transition: all 0.2s ease;
+      margin-top: 1rem;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
+    }
+
+    /* Sidebar Layout Wrapper */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      width: 100vw;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Drawer Style */
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 17, 26, 0.95);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      flex-shrink: 0;
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+
+    .sidebar.collapsed {
+      width: 80px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-left: 0.5rem;
+    }
+
+    .menu-toggle {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.5rem;
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-toggle:hover {
+      transform: scale(1.1);
+    }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #818cf8;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .sidebar.collapsed .logo-text {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+      padding: 0.85rem 1rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+    }
+
+    .nav-item.active {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: rgba(99, 102, 241, 0.25);
+      color: #a5b4fc;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05);
+    }
+
+    .nav-icon {
+      font-size: 1.2rem;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+    }
+
+    .sidebar.collapsed .nav-item span:not(.nav-icon) {
+      display: none;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      padding: 2.5rem;
+      height: 100vh;
+      overflow-y: auto;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.03), transparent 30%);
+      box-sizing: border-box;
+    }
+
+    .intake-container {
+      max-width: 650px;
+      margin: 3.5rem auto;
+      padding: 0 1.5rem;
+      animation: pageFadeIn 0.35s ease-out;
+    }
+
+    @keyframes pageFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation Drawer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="logo-text">A2UI Coach</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="add_goal.html" class="nav-item active" id="nav-add-goal">
+          <span class="nav-icon">＋</span> <span>Add Goal Page</span>
+        </a>
+        <a href="goal_pool.html" class="nav-item" id="nav-goal-pool">
+          <span class="nav-icon">🎯</span> <span>Goal Pool Page</span>
+        </a>
+        <a href="task_pool.html" class="nav-item" id="nav-task-pool">
+          <span class="nav-icon">📋</span> <span>Task Pool Page</span>
+        </a>
+        <a href="generate_tasks.html" class="nav-item" id="nav-generate-tasks">
+          <span class="nav-icon">⚡</span> <span>Generate Daily Tasks</span>
+        </a>
+        <a href="experience.html" class="nav-item" id="nav-experience"><span class="nav-icon">📊</span> <span>Experience Profile</span></a>
+        <a href="settings.html" class="nav-item" id="nav-settings">
+          <span class="nav-icon">⚙</span> <span>Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <div class="intake-container">
+        <!-- Goal Intake Form -->
+        <div class="form-panel">
+          <h2>Add Goal Page</h2>
+          <div class="form-group">
+            <label for="goal-statement">Goal Statement</label>
+            <textarea id="goal-statement" placeholder="e.g., Learn C++ systems programming and build an operating system"></textarea>
+          </div>
+          <button class="submit-btn" onclick="submitGoalForm()">Add Goal</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("collapsed");
+    }
+
+    function getGoalsFromDb() {
+      const dbStr = localStorage.getItem("goals_pool_db");
+      return dbStr ? JSON.parse(dbStr) : [];
+    }
+
+    // Create the goal instantly (no AI here) and open its detail page, where a
+    // "Generate Tasks" button runs the engine. Keeps goal creation reliable even
+    // when the model is rate-limited.
+    function submitGoalForm() {
+      const input = document.getElementById("goal-statement");
+      const title = input.value.trim();
+      if (!title) {
+        alert("Please enter a goal statement first.");
+        return;
+      }
+      const db = getGoalsFromDb();
+      const goal = {
+        id: Date.now(),
+        title: title,
+        original: title,
+        status: "Active",
+        dateAdded: new Date().toLocaleDateString(),
+        tasks: []
+      };
+      db.push(goal);
+      localStorage.setItem("goals_pool_db", JSON.stringify(db));
+      input.value = "";
+      window.location.href = "goal_detail.html?id=" + goal.id;
+    }
+  </script>
+</body>
+</html>

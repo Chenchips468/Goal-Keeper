@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Keeper - Goal (Manual)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14; --card-bg: rgba(20, 28, 47, 0.7); --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --text-main: #f3f4f6; --text-muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; overflow: hidden; }
+    .app-layout { display: flex; min-height: 100vh; width: 100vw; overflow-x: hidden; }
+    .sidebar { width: 260px; background: rgba(15, 17, 26, 0.95); border-right: 1px solid var(--card-border); display: flex; flex-direction: column; padding: 1.5rem 1rem; flex-shrink: 0; transition: width 0.3s ease; z-index: 100; }
+    .sidebar.collapsed { width: 80px; }
+    .sidebar-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; padding-left: 0.5rem; }
+    .menu-toggle { background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0.25rem; }
+    .logo-text { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; color: #818cf8; white-space: nowrap; }
+    .sidebar.collapsed .logo-text { opacity: 0; pointer-events: none; }
+    .nav-menu { display: flex; flex-direction: column; gap: 0.75rem; }
+    .nav-item { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 0.85rem 1rem; background: transparent; border: 1px solid transparent; border-radius: 12px; color: var(--text-muted); font-family: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.25s ease; text-align: left; white-space: nowrap; text-decoration: none; }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.03); color: var(--text-main); }
+    .nav-item.active { background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.25); color: #a5b4fc; }
+    .nav-icon { font-size: 1.2rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 24px; }
+    .sidebar.collapsed .nav-item span:not(.nav-icon) { display: none; }
+
+    .main-content { flex: 1; height: 100vh; padding: 2rem 2.5rem; overflow: hidden; box-sizing: border-box;
+      background: radial-gradient(circle at top right, rgba(99,102,241,0.05), transparent 40%), radial-gradient(circle at bottom left, rgba(139,92,246,0.03), transparent 30%); }
+    .shell { max-width: 1080px; height: 100%; margin: 0 auto; display: flex; flex-direction: column;
+      background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--card-border);
+      border-radius: 20px; padding: 1.75rem; box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .goal-head { border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 1rem; margin-bottom: 1rem; }
+    .goal-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.3px; }
+    .goal-meta { font-size: 0.82rem; color: #a5b4fc; margin-top: 0.35rem; }
+    .type-row { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.6rem; }
+    .type-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .type-select { padding: 0.35rem 0.6rem; background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3); border-radius: 8px; color: #c7d2fe; font-family: inherit; font-size: 0.8rem; font-weight: 600; cursor: pointer; outline: none; }
+    .type-select:focus { border-color: #6366f1; }
+    .type-select option { background: #141c2f; color: var(--text-main); }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+    .tag-chip { font-size: 0.72rem; font-weight: 600; color: #a5f3d0; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); padding: 0.15rem 0.55rem; border-radius: 999px; }
+    .tag-chip::before { content: "#"; opacity: 0.6; }
+    .trait-cols { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 0.7rem; }
+    .trait-col { flex: 1; min-width: 210px; display: flex; flex-direction: column; gap: 0.55rem; }
+    .trait-col-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #818cf8; }
+    .trait-col .type-row, .trait-col .tags-row { margin-top: 0; }
+    .daily-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-muted); cursor: pointer; }
+    .daily-row input { width: 15px; height: 15px; accent-color: #6366f1; cursor: pointer; }
+    .hours-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-muted); }
+    .hours-row input { width: 80px; padding: 0.35rem 0.5rem; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 8px; color: var(--text-main); font-family: inherit; font-size: 0.82rem; outline: none; }
+    .hours-row input:focus { border-color: #6366f1; }
+
+    .mode-switch { display: inline-flex; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 12px; padding: 0.25rem; margin-bottom: 1rem; gap: 0.25rem; align-self: flex-start; }
+    .mode-btn { padding: 0.5rem 1rem; border: none; background: transparent; color: var(--text-muted); font-family: inherit; font-weight: 600; font-size: 0.85rem; border-radius: 9px; cursor: pointer; text-decoration: none; }
+    .mode-btn.active { background: var(--primary-gradient); color: #fff; }
+
+    .create-panel { background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 14px; padding: 1.1rem; margin-bottom: 1rem; }
+    .create-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.75rem; }
+    .create-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .create-row input { padding: 0.7rem 0.9rem; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 10px; color: var(--text-main); font-family: inherit; font-size: 0.9rem; outline: none; }
+    .create-row input:focus { border-color: #6366f1; }
+    #t-title { flex: 1; min-width: 180px; }
+    #t-mins { width: 92px; }
+    #t-phase { width: 140px; }
+    .add-btn { padding: 0.7rem 1.3rem; background: var(--primary-gradient); border: none; border-radius: 10px; color: white; font-family: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+
+    .body-split { flex: 1; min-height: 0; display: flex; gap: 1.25rem; }
+    .side-tasks { width: 300px; flex-shrink: 0; overflow-y: auto; border-left: 1px solid rgba(255,255,255,0.08); padding-left: 1.25rem; }
+    .main-col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .task-panel-head { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.6rem; }
+    .task-item { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.7rem 0.9rem; background: rgba(255,255,255,0.02); border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 0.5rem; cursor: pointer; }
+    .task-item:hover { background: rgba(255,255,255,0.04); border-color: rgba(99,102,241,0.2); }
+    .task-item.done .t-title { text-decoration: line-through; color: var(--text-muted); }
+    .t-title { font-size: 0.92rem; }
+    .t-meta { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+    .t-actions { display: flex; align-items: center; gap: 0.55rem; }
+    .t-btn { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); font-size: 0.75rem; font-weight: 600; cursor: pointer; padding: 0.25rem 0.55rem; border-radius: 7px; }
+    .t-btn:hover { color: var(--text-main); border-color: rgba(99,102,241,0.35); }
+    .t-del { border-color: transparent; color: #f43f5e; }
+    .t-del:hover { background: rgba(244,63,94,0.15); border-color: transparent; }
+    .task-empty { font-size: 0.9rem; color: var(--text-muted); }
+
+    .foot { margin-top: 0.85rem; }
+    .back-link { color: var(--text-muted); text-decoration: none; font-size: 0.85rem; }
+    .back-link:hover { color: var(--text-main); }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="logo-text">A2UI Coach</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="add_goal.html" class="nav-item"><span class="nav-icon">＋</span> <span>Add Goal Page</span></a>
+        <a href="goal_pool.html" class="nav-item active"><span class="nav-icon">🎯</span> <span>Goal Pool Page</span></a>
+        <a href="task_pool.html" class="nav-item"><span class="nav-icon">📋</span> <span>Task Pool Page</span></a>
+        <a href="generate_tasks.html" class="nav-item"><span class="nav-icon">⚡</span> <span>Generate Daily Tasks</span></a>
+        <a href="experience.html" class="nav-item" id="nav-experience"><span class="nav-icon">📊</span> <span>Experience Profile</span></a>
+        <a href="settings.html" class="nav-item"><span class="nav-icon">⚙</span> <span>Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="shell">
+        <div class="goal-head">
+          <div class="goal-title" id="goal-title">Goal…</div>
+          <div class="goal-meta" id="goal-meta"></div>
+          <div class="trait-cols">
+            <div class="trait-col">
+              <div class="trait-col-label">Categorization</div>
+              <div class="type-row">
+                <span class="type-label">Type</span>
+                <select id="goal-type" class="type-select" onchange="setGoalType(this.value)">
+                  <option value="">Not set</option>
+                  <option>Improving an Existing Skill</option>
+                  <option>Develop a Habit</option>
+                  <option>Learn a Skill for the First Time</option>
+                  <option>One-Time Achievement</option>
+                </select>
+              </div>
+              <div class="tags-row" id="tags-row"></div>
+            </div>
+            <div class="trait-col">
+              <div class="trait-col-label">Schedule</div>
+              <label class="daily-row"><input type="checkbox" id="goal-daily" onchange="setDaily(this.checked)"> <span>Repeat daily — add a task every day</span></label>
+              <label class="hours-row"><span>Hours per day</span>
+                <input type="number" id="goal-daily-hours" min="0.25" step="0.25" placeholder="—" onchange="setDailyHours(this.value)">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="body-split">
+          <div class="main-col">
+            <div class="mode-switch">
+              <a class="mode-btn" id="mode-chat" href="#">💬 Chatbot</a>
+              <button class="mode-btn active">🛠 Manage</button>
+            </div>
+
+            <div class="create-panel">
+              <div class="create-title">Create a task</div>
+              <div class="create-row">
+                <input type="text" id="t-title" placeholder="Task title…"
+                       onkeydown="if(event.key==='Enter'){addTask();}">
+                <input type="number" id="t-mins" placeholder="min" min="1" value="30">
+                <input type="text" id="t-phase" placeholder="Phase (optional)">
+                <button class="add-btn" onclick="addTask()">Add Task</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="side-tasks">
+            <div class="task-panel-head">Tasks for this goal</div>
+            <div id="tasks-list"><span class="task-empty">No tasks yet — add one on the left.</span></div>
+          </aside>
+        </div>
+
+        <div class="foot"><a href="goal_pool.html" class="back-link">← Back to Goal Pool</a></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function toggleSidebar() { $("sidebar").classList.toggle("collapsed"); }
+    function getGoalsFromDb() { const s = localStorage.getItem("goals_pool_db"); return s ? JSON.parse(s) : []; }
+    function saveGoalsToDb(g) { localStorage.setItem("goals_pool_db", JSON.stringify(g)); }
+
+    let activeGoalId = null;
+    function getGoal() { return getGoalsFromDb().find(g => g.id === activeGoalId); }
+    function esc(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+    // A goal recurs daily via its explicit `daily` trait; habit goals default to daily.
+    function goalIsDaily(goal) {
+      if (typeof goal.daily === "boolean") return goal.daily;
+      return (goal.classification || "") === "Develop a Habit";
+    }
+
+    function renderMeta(goal) {
+      const bits = [];
+      if (goal.cadence) bits.push(goal.cadence);
+      if (goal.estimatedHours != null) bits.push(`~${goal.estimatedHours}h total`);
+      $("goal-meta").innerText = bits.join("   ·   ");
+      $("goal-type").value = goal.classification || "";
+      $("tags-row").innerHTML = (goal.tags || []).map(t => `<span class="tag-chip">${esc(t)}</span>`).join("");
+      $("goal-daily").checked = goalIsDaily(goal);
+      $("goal-daily-hours").value = (typeof goal.dailyHours === "number") ? goal.dailyHours : "";
+    }
+
+    function setGoalType(type) {
+      const goals = getGoalsFromDb();
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal) return;
+      goal.classification = type || null;
+      // Habit goals run on an ongoing cadence; everything else is finishable.
+      goal.cadence = type === "Develop a Habit" ? "Ongoing" : (type ? "Finishable" : goal.cadence);
+      // Choosing "Develop a Habit" turns on daily recurrence by default.
+      if (type === "Develop a Habit" && typeof goal.daily !== "boolean") goal.daily = true;
+      saveGoalsToDb(goals);
+      renderMeta(goal);
+    }
+
+    function setDaily(on) {
+      const goals = getGoalsFromDb();
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal) return;
+      goal.daily = !!on;
+      saveGoalsToDb(goals);
+      renderMeta(goal);
+    }
+
+    function setDailyHours(v) {
+      const goals = getGoalsFromDb();
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal) return;
+      const h = parseFloat(v);
+      goal.dailyHours = (!isNaN(h) && h > 0) ? h : null;
+      saveGoalsToDb(goals);
+      renderMeta(goal);
+    }
+
+    function renderTasks(goal) {
+      const listEl = $("tasks-list");
+      const tasks = goal.tasks || [];
+      if (!tasks.length) { listEl.innerHTML = `<span class="task-empty">No tasks yet — add one on the left.</span>`; return; }
+      listEl.innerHTML = "";
+      tasks.forEach(task => {
+        const est = task.estimatedMinutes ? `${task.estimatedMinutes}m` : "";
+        const done = task.status === "Completed";
+        const row = document.createElement("div");
+        row.className = "task-item" + (done ? " done" : "");
+        row.onclick = (e) => { if (e.target.closest(".t-actions")) return; window.location.href = `task_detail.html?goalId=${activeGoalId}&taskId=${task.id}`; };
+        row.innerHTML = `<span class="t-title">${esc(task.title)}</span>
+          <span class="t-actions">
+            <span class="t-meta">${est}</span>
+            <button class="t-btn" onclick="toggleTask(${task.id})">${done ? "Undo" : "Done"}</button>
+            <button class="t-btn t-del" onclick="deleteTask(${task.id})">Delete</button>
+          </span>`;
+        listEl.appendChild(row);
+      });
+    }
+
+    function addTask() {
+      const title = $("t-title").value.trim();
+      if (!title) { $("t-title").focus(); return; }
+      const mins = Math.max(1, parseInt($("t-mins").value, 10) || 30);
+      const phase = $("t-phase").value.trim();
+      const goals = getGoalsFromDb();
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal) return;
+      goal.tasks = goal.tasks || [];
+      goal.tasks.push({
+        id: Date.now(),
+        title,
+        phase,
+        estimatedMinutes: mins,
+        hours: Math.round((mins / 60) * 10) / 10,
+        status: "Pending"
+      });
+      saveGoalsToDb(goals);
+      $("t-title").value = ""; $("t-mins").value = "30"; $("t-phase").value = "";
+      $("t-title").focus();
+      renderTasks(goal);
+    }
+
+    function toggleTask(taskId) {
+      const goals = getGoalsFromDb();
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal || !goal.tasks) return;
+      const t = goal.tasks.find(t => t.id === taskId);
+      if (t) t.status = t.status === "Completed" ? "Pending" : "Completed";
+      saveGoalsToDb(goals);
+      renderTasks(goal);
+    }
+
+    function deleteTask(taskId) {
+      const goals = getGoalsFromDb();
+      const goal = goals.find(g => g.id === activeGoalId);
+      if (!goal || !goal.tasks) return;
+      goal.tasks = goal.tasks.filter(t => t.id !== taskId);
+      saveGoalsToDb(goals);
+      renderTasks(goal);
+    }
+
+    window.onload = () => {
+      activeGoalId = parseInt(new URLSearchParams(window.location.search).get("id"), 10);
+      $("mode-chat").href = `goal_detail.html?id=${activeGoalId}`;
+      const goal = getGoal();
+      if (!goal) { $("goal-title").innerText = "Goal not found"; return; }
+      $("goal-title").innerText = goal.title;
+      renderMeta(goal);
+      renderTasks(goal);
+    };
+  </script>
+</body>
+</html>

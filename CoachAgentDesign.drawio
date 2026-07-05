@@ -1,0 +1,226 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.0.3 Chrome/140.0.7339.249 Electron/38.7.0 Safari/537.36" version="29.0.3">
+  <diagram name="Page-1" id="M_baRHpIImKN1KaS4Gps">
+    <mxGraphModel dx="1443" dy="828" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-1" value="Input Goal UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="80" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-2" value="Generated Task UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="80" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-3" value="Daily Task UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="399" y="80" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-4" value="LLM Agent" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="80" y="170" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-5" value="User Data DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="180" y="170" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-6" value="Goals DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="280" y="170" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-7" value="Tasks DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="380" y="170" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-17" value="Inputed Goal" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-8" target="GAbAHNCtBD3cnW9hlDCE-11">
+          <mxGeometry x="-0.25" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-33" value="Add Goal to DB" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-8" target="GAbAHNCtBD3cnW9hlDCE-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-8" value="Input Goal UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="179" y="310" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-9" value="Goals DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="479" y="300" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-11" target="GAbAHNCtBD3cnW9hlDCE-13">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="219" y="430" />
+              <mxPoint x="119" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-36" value="Skill: Search&amp;nbsp;&lt;div&gt;Online Guides&lt;/div&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="GAbAHNCtBD3cnW9hlDCE-26">
+          <mxGeometry x="-0.0989" y="-3" relative="1" as="geometry">
+            <mxPoint x="-18" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-27" value="Skill: LLM Task Generation" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-11" target="GAbAHNCtBD3cnW9hlDCE-15">
+          <mxGeometry x="0.3333" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="239" y="580" />
+              <mxPoint x="239" y="580" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-11" target="GAbAHNCtBD3cnW9hlDCE-14">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="259" y="430" />
+              <mxPoint x="359" y="430" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-11" value="LLM Agent" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="199" y="450" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-12" value="Web Info" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="480" y="170" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-25" value="Return Info&lt;div&gt;from Guides&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-13" target="GAbAHNCtBD3cnW9hlDCE-11">
+          <mxGeometry x="-0.1245" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="119" y="550" />
+              <mxPoint x="219" y="550" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-13" value="Web Info" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="79" y="450" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-30" value="&lt;meta charset=&quot;utf-8&quot;&gt;&lt;span style=&quot;color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;&quot;&gt;Return&lt;/span&gt;&lt;div style=&quot;forced-color-adjust: none; color: rgb(0, 0, 0); font-family: Helvetica; font-size: 11px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: center; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: nowrap; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;&quot;&gt;Relevant&amp;nbsp;&lt;span style=&quot;forced-color-adjust: none; background-color: rgb(255, 255, 255); color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;Info&lt;/span&gt;&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-14" target="GAbAHNCtBD3cnW9hlDCE-11">
+          <mxGeometry x="-0.1255" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="359" y="550" />
+              <mxPoint x="259" y="550" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-14" value="User Data DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="319" y="450" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-31" value="User Confirms Tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-15" target="GAbAHNCtBD3cnW9hlDCE-16">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-15" value="Generated Task UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="179" y="620" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-35" value="Link Tasks to&amp;nbsp;&lt;div&gt;Designated Goal&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-16" target="GAbAHNCtBD3cnW9hlDCE-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-16" value="Tasks DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="479" y="610" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-37" value="Skill: Obtain&amp;nbsp;&lt;div&gt;Relevant Info&lt;/div&gt;" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="1">
+          <mxGeometry x="309" y="420" as="geometry">
+            <mxPoint x="1" y="10" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-39" value="Task Feedback UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="559" y="80" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-50" value="Completed Task" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-40" target="GAbAHNCtBD3cnW9hlDCE-41">
+          <mxGeometry x="-0.25" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-40" value="Daily Task UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="179" y="720" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-56" value="Skill: Ask&amp;nbsp;&lt;div&gt;Feedback&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitX=0;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-41" target="GAbAHNCtBD3cnW9hlDCE-42">
+          <mxGeometry x="0.6899" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="130" y="920" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-57" value="Skill: Search&amp;nbsp;&lt;div&gt;Online Guides&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.388;exitY=0.107;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;exitPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-41" target="GAbAHNCtBD3cnW9hlDCE-46">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="230" y="840" />
+              <mxPoint x="70" y="840" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-59" value="Skill: LLM&amp;nbsp;&lt;div&gt;Task Generation&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.599;exitY=0.127;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-41" target="GAbAHNCtBD3cnW9hlDCE-43">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-60" value="Skill: Report Completion&amp;nbsp;&lt;div&gt;and Feedback&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;exitX=0.892;exitY=0.609;exitDx=0;exitDy=0;exitPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-41" target="GAbAHNCtBD3cnW9hlDCE-44">
+          <mxGeometry x="0.4845" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="909" />
+              <mxPoint x="460" y="1040" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-61" value="Skill: Obtain&amp;nbsp;&lt;div&gt;Relevant Info&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0;entryDx=0;entryDy=0;exitX=1;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-41" target="GAbAHNCtBD3cnW9hlDCE-44">
+          <mxGeometry x="0.6975" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="377" y="920" />
+              <mxPoint x="377" y="1000" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-41" value="LLM Agent" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="199" y="860" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-58" value="Submitted&amp;nbsp;&lt;div&gt;User Feedback&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.314;entryY=0.818;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-42" target="GAbAHNCtBD3cnW9hlDCE-41">
+          <mxGeometry x="0.3574" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-42" value="Task Feedback UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="70" y="1000" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-67" value="User Confirms Tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-43" target="GAbAHNCtBD3cnW9hlDCE-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-43" value="Generated Task UI" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="399" y="840" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-63" value="Return&lt;div&gt;Relevant Info&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0;exitDx=0;exitDy=0;entryX=0.637;entryY=0.856;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-44" target="GAbAHNCtBD3cnW9hlDCE-41">
+          <mxGeometry x="-0.1982" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="321" y="929" />
+            </Array>
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-44" value="User Data DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="309" y="1000" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-65" value="Return Tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.037;exitY=0.686;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;exitPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-45" target="GAbAHNCtBD3cnW9hlDCE-40">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-66" value="Link Tasks to&amp;nbsp;&lt;div&gt;Designated Goal&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-45" target="GAbAHNCtBD3cnW9hlDCE-47">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-45" value="Tasks DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="419" y="710" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-46" value="Web Info" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="30" y="860" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-47" value="Goals DB" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;" vertex="1" parent="1">
+          <mxGeometry x="670" y="710" width="80" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-54" value="Return Info&lt;div&gt;from Guides&lt;/div&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-46" target="GAbAHNCtBD3cnW9hlDCE-41">
+          <mxGeometry x="-0.1245" relative="1" as="geometry">
+            <mxPoint x="120" y="940" as="sourcePoint" />
+            <mxPoint x="220" y="920" as="targetPoint" />
+            <Array as="points" />
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="GAbAHNCtBD3cnW9hlDCE-64" value="Retrieve Tasks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.028;entryY=0.311;entryDx=0;entryDy=0;entryPerimeter=0;" edge="1" parent="1" source="GAbAHNCtBD3cnW9hlDCE-40" target="GAbAHNCtBD3cnW9hlDCE-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

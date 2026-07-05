@@ -1,0 +1,16 @@
+# Per-user account data (created at runtime by the server)
+user_data/
+
+# Temporary video/screenshot artifacts
+seed.html
+raw_*.png
+frames/
+shots/
+cover_sq.png
+
+# Python bytecode + editor/agent local files
+__pycache__/
+*.pyc
+.claude/
+*.drawio.bkp
+.\$*.bkp

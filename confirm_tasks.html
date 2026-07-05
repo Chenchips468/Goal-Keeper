@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Keeper - Confirm Tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(20, 28, 47, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --warning-gradient: linear-gradient(135deg, #f43f5e, #e11d48);
+      --success-gradient: linear-gradient(135deg, #10b981, #059669);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-layout { display: flex; min-height: 100vh; width: 100vw; overflow-x: hidden; }
+
+    .sidebar {
+      width: 260px;
+      background: rgba(15, 17, 26, 0.95);
+      border-right: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+      flex-shrink: 0;
+      transition: width 0.3s ease;
+      z-index: 100;
+    }
+    .sidebar.collapsed { width: 80px; }
+    .sidebar-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; padding-left: 0.5rem; }
+    .menu-toggle { background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0.25rem; transition: transform 0.2s ease; display: flex; align-items: center; justify-content: center; }
+    .menu-toggle:hover { transform: scale(1.1); }
+    .logo-text { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; color: #818cf8; transition: opacity 0.3s ease; white-space: nowrap; }
+    .sidebar.collapsed .logo-text { opacity: 0; pointer-events: none; }
+    .nav-menu { display: flex; flex-direction: column; gap: 0.75rem; }
+    .nav-item {
+      display: flex; align-items: center; gap: 1rem; width: 100%;
+      padding: 0.85rem 1rem; background: transparent; border: 1px solid transparent;
+      border-radius: 12px; color: var(--text-muted); font-family: inherit; font-weight: 600;
+      font-size: 0.95rem; cursor: pointer; transition: all 0.25s ease; text-align: left;
+      white-space: nowrap; text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(255, 255, 255, 0.03); color: var(--text-main); }
+    .nav-item.active { background: rgba(99, 102, 241, 0.08); border-color: rgba(99, 102, 241, 0.25); color: #a5b4fc; box-shadow: 0 4px 12px rgba(99, 102, 241, 0.05); }
+    .nav-icon { font-size: 1.2rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 24px; }
+    .sidebar.collapsed .nav-item span:not(.nav-icon) { display: none; }
+
+    .main-content {
+      flex: 1; padding: 2.5rem; height: 100vh; overflow-y: auto;
+      background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.05), transparent 40%),
+                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.03), transparent 30%);
+      box-sizing: border-box;
+    }
+
+    .dashboard-container {
+      max-width: 760px; margin: 0 auto; background: var(--card-bg);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border); border-radius: 20px; padding: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4); animation: pageFadeIn 0.35s ease-out;
+    }
+    .dashboard-header { margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 1.5rem; }
+    .dashboard-title { font-size: 1.8rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+    .goal-line { font-size: 1.05rem; color: var(--text-main); margin-top: 0.75rem; }
+    .goal-meta { font-size: 0.85rem; color: #a5b4fc; margin-top: 0.5rem; }
+    .section-label { font-size: 0.95rem; font-weight: 600; color: #818cf8; margin: 1.75rem 0 0.85rem; }
+
+    .placeholder-text { font-size: 1.05rem; color: var(--text-muted); line-height: 1.6; }
+
+    .task-edit-row {
+      display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem;
+    }
+    .task-edit-row .idx {
+      width: 26px; height: 26px; flex-shrink: 0; border-radius: 7px;
+      background: rgba(99, 102, 241, 0.12); color: #a5b4fc;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600;
+    }
+    .task-edit-row input.task-name {
+      flex: 1; padding: 0.7rem 0.85rem; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--card-border); border-radius: 9px; color: var(--text-main);
+      font-family: inherit; font-size: 0.92rem; outline: none; transition: border-color 0.2s;
+    }
+    .task-edit-row input.task-name:focus { border-color: #6366f1; }
+    .task-meta { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; min-width: 56px; text-align: right; }
+    .remove-btn {
+      background: transparent; border: 1px solid var(--card-border); color: #f43f5e;
+      border-radius: 8px; width: 32px; height: 32px; flex-shrink: 0; cursor: pointer;
+      font-size: 1rem; line-height: 1; transition: all 0.2s ease;
+    }
+    .remove-btn:hover { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.3); }
+
+    .add-row { display: flex; gap: 0.6rem; margin-top: 0.4rem; }
+    .add-row input {
+      flex: 1; padding: 0.7rem 0.85rem; background: rgba(255,255,255,0.03);
+      border: 1px dashed var(--card-border); border-radius: 9px; color: var(--text-main);
+      font-family: inherit; font-size: 0.92rem; outline: none;
+    }
+    .add-row button {
+      padding: 0 1rem; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+      border-radius: 9px; color: var(--text-main); font-family: inherit; font-weight: 600;
+      font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+    }
+    .add-row button:hover { background: rgba(255,255,255,0.08); }
+
+    .confirm-actions { display: flex; gap: 1rem; margin-top: 2rem; }
+    .confirm-btn {
+      padding: 0.85rem 1.75rem; background: var(--success-gradient); border: none;
+      border-radius: 10px; color: white; font-family: inherit; font-weight: 600;
+      font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+      transition: filter 0.2s ease;
+    }
+    .confirm-btn:hover { filter: brightness(1.08); }
+    .confirm-btn:disabled { opacity: 0.5; cursor: default; }
+    .cancel-link {
+      padding: 0.85rem 1.5rem; background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border); border-radius: 10px; color: var(--text-muted);
+      text-decoration: none; font-weight: 500; font-size: 0.9rem; cursor: pointer;
+      display: inline-flex; align-items: center; transition: all 0.2s ease;
+    }
+    .cancel-link:hover { border-color: rgba(255, 255, 255, 0.2); color: var(--text-main); }
+
+    @keyframes pageFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="logo-text">A2UI Coach</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="add_goal.html" class="nav-item active" id="nav-add-goal">
+          <span class="nav-icon">＋</span> <span>Add Goal Page</span>
+        </a>
+        <a href="goal_pool.html" class="nav-item" id="nav-goal-pool">
+          <span class="nav-icon">🎯</span> <span>Goal Pool Page</span>
+        </a>
+        <a href="task_pool.html" class="nav-item" id="nav-task-pool">
+          <span class="nav-icon">📋</span> <span>Task Pool Page</span>
+        </a>
+        <a href="generate_tasks.html" class="nav-item" id="nav-generate-tasks">
+          <span class="nav-icon">⚡</span> <span>Generate Daily Tasks</span>
+        </a>
+        <a href="experience.html" class="nav-item" id="nav-experience"><span class="nav-icon">📊</span> <span>Experience Profile</span></a>
+        <a href="settings.html" class="nav-item" id="nav-settings">
+          <span class="nav-icon">⚙</span> <span>Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="dashboard-container">
+        <div class="dashboard-header">
+          <div class="dashboard-title">Confirm Generated Tasks</div>
+          <div class="goal-line" id="goal-line">Loading…</div>
+          <div class="goal-meta" id="goal-meta"></div>
+        </div>
+
+        <div id="confirm-body">
+          <div class="section-label">AI-generated tasks — review, edit, or remove before adding</div>
+          <div id="task-edit-list"></div>
+
+          <div class="add-row">
+            <input type="text" id="add-task-input" placeholder="Add another task…" onkeydown="if(event.key==='Enter') addTaskRow()">
+            <button onclick="addTaskRow()">+ Add task</button>
+          </div>
+
+          <div class="confirm-actions">
+            <button class="confirm-btn" id="confirm-btn" onclick="confirmGoal()">Confirm &amp; Add Goal</button>
+            <a class="cancel-link" onclick="cancelPending()">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    }
+
+    function getGoalsFromDb() {
+      const dbStr = localStorage.getItem("goals_pool_db");
+      return dbStr ? JSON.parse(dbStr) : [];
+    }
+
+    let pending = null;        // the pending goal handed over from add_goal.html
+    let workingTasks = [];     // editable working copy of its tasks
+
+    function renderTasks() {
+      const listEl = document.getElementById("task-edit-list");
+      listEl.innerHTML = "";
+
+      if (workingTasks.length === 0) {
+        listEl.innerHTML = `<p class="placeholder-text">No tasks yet — add at least one below before confirming.</p>`;
+      }
+
+      workingTasks.forEach((task, i) => {
+        const row = document.createElement("div");
+        row.className = "task-edit-row";
+        const meta = task.estimatedMinutes ? `${task.estimatedMinutes}m` : "";
+        row.innerHTML = `
+          <span class="idx">${i + 1}</span>
+          <input class="task-name" type="text" value="${(task.title || '').replace(/"/g, '&quot;')}" data-i="${i}">
+          <span class="task-meta">${meta}</span>
+          <button class="remove-btn" title="Remove" data-i="${i}">&times;</button>
+        `;
+        listEl.appendChild(row);
+      });
+
+      // Wire edits + removals
+      listEl.querySelectorAll("input.task-name").forEach(inp => {
+        inp.addEventListener("input", () => { workingTasks[+inp.dataset.i].title = inp.value; });
+      });
+      listEl.querySelectorAll(".remove-btn").forEach(btn => {
+        btn.addEventListener("click", () => { workingTasks.splice(+btn.dataset.i, 1); renderTasks(); });
+      });
+
+      document.getElementById("confirm-btn").disabled = workingTasks.length === 0;
+    }
+
+    function addTaskRow() {
+      const inp = document.getElementById("add-task-input");
+      const title = inp.value.trim();
+      if (!title) return;
+      workingTasks.push({ id: Date.now(), title, phase: "", estimatedMinutes: null, hours: null, status: "Pending" });
+      inp.value = "";
+      renderTasks();
+    }
+
+    function confirmGoal() {
+      if (!pending) return;
+      // Commit current edits (drop blank titles) and save the goal to the DB.
+      pending.tasks = workingTasks
+        .map(t => ({ ...t, title: (t.title || "").trim() }))
+        .filter(t => t.title.length > 0);
+
+      const goals = getGoalsFromDb();
+      goals.push(pending);
+      localStorage.setItem("goals_pool_db", JSON.stringify(goals));
+      localStorage.removeItem("pending_goal");
+
+      window.location.href = "goal_pool.html";
+    }
+
+    function cancelPending() {
+      localStorage.removeItem("pending_goal");
+      window.location.href = "add_goal.html";
+    }
+
+    window.onload = () => {
+      const raw = localStorage.getItem("pending_goal");
+      pending = raw ? JSON.parse(raw) : null;
+
+      if (!pending) {
+        document.getElementById("goal-line").innerText = "No goal to confirm.";
+        document.getElementById("confirm-body").innerHTML =
+          `<p class="placeholder-text" style="margin-top:1.5rem;">Nothing pending. Head to the <a href="add_goal.html" style="color:#a5b4fc;">Add Goal page</a> to create one.</p>`;
+        return;
+      }
+
+      document.getElementById("goal-line").innerText = pending.title;
+      const bits = [];
+      if (pending.classification) bits.push(pending.classification);
+      if (pending.cadence) bits.push(pending.cadence);
+      if (pending.estimatedHours != null) bits.push(`~${pending.estimatedHours}h total`);
+      document.getElementById("goal-meta").innerText = bits.join("   ·   ");
+
+      workingTasks = (pending.tasks || []).map(t => ({ ...t }));
+      renderTasks();
+    };
+  </script>
+</body>
+</html>

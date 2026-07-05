@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A2UI Dashboard Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: rgba(22, 30, 49, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --warning-gradient: linear-gradient(135deg, #ef4444, #dc2626);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #818cf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .control-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.75rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .control-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      color: #818cf8;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.1);
+    }
+
+    .control-btn:hover:not(.active) {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* Emulator Shell */
+    .emulator-shell {
+      width: 100%;
+      max-width: 500px;
+      background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      min-height: 450px;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    /* A2UI Component Rendering Styles */
+    .a2ui-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      width: 100%;
+    }
+
+    .a2ui-row {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .a2ui-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .a2ui-text-h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #818cf8;
+    }
+
+    .a2ui-text-h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .a2ui-text-body {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .a2ui-slider-container {
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 0.5rem;
+    }
+
+    .a2ui-slider {
+      width: 100%;
+      height: 8px;
+      background: #374151;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .a2ui-slider-fill {
+      height: 100%;
+      width: 30%; /* Mock value */
+      background: var(--primary-gradient);
+      border-radius: 4px;
+    }
+
+    .a2ui-button {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .a2ui-button-primary {
+      background: var(--primary-gradient);
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+    }
+
+    .a2ui-button-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .a2ui-button-warning {
+      background: var(--warning-gradient);
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+    }
+
+    .a2ui-button-warning:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .a2ui-textfield {
+      width: 100%;
+      padding: 0.85rem;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .a2ui-textfield:focus {
+      border-color: #6366f1;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    /* ChoicePicker styles */
+    .choice-picker-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .choice-picker-option {
+      padding: 0.75rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+    }
+
+    .choice-picker-option:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .choice-picker-option.selected {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: #6366f1;
+      color: #818cf8;
+      font-weight: 500;
+    }
+
+    .radio-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--text-muted);
+      display: inline-block;
+      position: relative;
+    }
+
+    .choice-picker-option.selected .radio-circle {
+      border-color: #818cf8;
+    }
+
+    .choice-picker-option.selected .radio-circle::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: #818cf8;
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Event log toast */
+    .event-log {
+      margin-top: 1.5rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #10b981;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 500px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>A2UI Dashboard Previewer</h1>
+    <p>Interactive rendering of the generated A2UI layouts</p>
+  </header>
+
+  <div class="controls">
+    <button class="control-btn active" onclick="switchState('initial')">Initial Dashboard</button>
+    <button class="control-btn" onclick="switchState('warning')">Intake Warning Overlay</button>
+    <button class="control-btn" onclick="switchState('reflection')">Reflection Card</button>
+  </div>
+
+  <div class="emulator-shell" id="emulator">
+    <!-- UI components are dynamically injected here -->
+  </div>
+
+  <div class="event-log" id="event-log"></div>
+
+  <script>
+    // 1. Initial layout template data
+    const initialLayout = {
+      "version": "0.9",
+      "updateComponents": {
+        "surfaceId": "main_dashboard",
+        "components": [
+          { "id": "root", "component": "Column", "children": ["header_card", "quest_card", "input_surface"] },
+          { "id": "header_card", "component": "Card", "child": "header_layout" },
+          { "id": "header_layout", "component": "Row", "children": ["user_level", "xp_bar", "streak_counter"] },
+          { "id": "user_level", "component": "Text", "text": "Level 1", "variant": "h1" },
+          { "id": "xp_bar", "component": "Slider", "value": 0, "max": 100 },
+          { "id": "streak_counter", "component": "Text", "text": "🔥 0 Day Streak" },
+          { "id": "quest_card", "component": "Card", "child": "quest_layout" },
+          { "id": "quest_layout", "component": "Column", "children": ["quest_title", "quest_timer", "complete_button"] },
+          { "id": "quest_title", "component": "Text", "text": "Daily Quest: Define Your Goal", "variant": "h2" },
+          { "id": "quest_timer", "component": "Text", "text": "Estimated Time: 0-3 Hours" },
+          { "id": "complete_button", "component": "Button", "child": "btn_label", "action": { "event": { "name": "complete_quest" } } },
+          { "id": "btn_label", "component": "Text", "text": "Turn In Quest (Claim XP)" },
+          { "id": "input_surface", "component": "TextField", "placeholder": "Enter progress report or new vague goal..." }
+        ]
+      }
+    };
+
+    // 2. Intake warning layout template data
+    const warningLayout = {
+      "version": "0.9",
+      "updateComponents": {
+        "surfaceId": "main_dashboard",
+        "components": [
+          { "id": "root", "component": "Column", "children": ["header_card", "quest_card", "input_surface"] },
+          { "id": "header_card", "component": "Card", "child": "header_layout" },
+          { "id": "header_layout", "component": "Row", "children": ["user_level", "xp_bar", "streak_counter"] },
+          { "id": "user_level", "component": "Text", "text": "Level 1", "variant": "h1" },
+          { "id": "xp_bar", "component": "Slider", "value": 0, "max": 100 },
+          { "id": "streak_counter", "component": "Text", "text": "🔥 0 Day Streak" },
+          { "id": "quest_card", "component": "Card", "child": "warning_overlay" },
+          { "id": "quest_layout", "component": "Column", "children": ["quest_title", "quest_timer", "complete_button"] },
+          { "id": "quest_title", "component": "Text", "text": "Daily Quest: Define Your Goal", "variant": "h2" },
+          { "id": "quest_timer", "component": "Text", "text": "Estimated Time: 0-3 Hours" },
+          { "id": "complete_button", "component": "Button", "child": "btn_label", "action": { "event": { "name": "complete_quest" } } },
+          { "id": "btn_label", "component": "Text", "text": "Turn In Quest (Claim XP)" },
+          { "id": "input_surface", "component": "TextField", "placeholder": "Enter progress report or new vague goal..." },
+          { "id": "warning_overlay", "component": "Column", "children": ["warning_title", "warning_msg", "option_modify_deadline", "option_adjust_scope", "option_proceed"] },
+          { "id": "warning_title", "component": "Text", "text": "Feasibility Warning", "variant": "h2" },
+          { "id": "warning_msg", "component": "Text", "text": "Warning: The goal 'Learn full C++ systems programming and build an operating system' is estimated to require 150 hours. With your current schedule, you only have 10 hours available before the deadline." },
+          { "id": "option_modify_deadline", "component": "Button", "variant": "warning", "child": "lbl_modify_deadline", "action": { "event": { "name": "modify_deadline" } } },
+          { "id": "lbl_modify_deadline", "component": "Text", "text": "Modify Deadline" },
+          { "id": "option_adjust_scope", "component": "Button", "variant": "warning", "child": "lbl_adjust_scope", "action": { "event": { "name": "adjust_scope" } } },
+          { "id": "lbl_adjust_scope", "component": "Text", "text": "Adjust Scope" },
+          { "id": "option_proceed", "component": "Button", "variant": "warning", "child": "lbl_proceed", "action": { "event": { "name": "proceed_anyways" } } },
+          { "id": "lbl_proceed", "component": "Text", "text": "Proceed Anyways" }
+        ]
+      }
+    };
+
+    // 3. Reflection report layout template data
+    const reflectionLayout = {
+      "version": "0.9",
+      "updateComponents": {
+        "surfaceId": "main_dashboard",
+        "components": [
+          { "id": "root", "component": "Column", "children": ["header_card", "quest_card", "input_surface"] },
+          { "id": "header_card", "component": "Card", "child": "header_layout" },
+          { "id": "header_layout", "component": "Row", "children": ["user_level", "xp_bar", "streak_counter"] },
+          { "id": "user_level", "component": "Text", "text": "Level: intermediate", "variant": "h1" },
+          { "id": "xp_bar", "component": "Slider", "value": 0, "max": 100 },
+          { "id": "streak_counter", "component": "Text", "text": "🔥 0 Day Streak" },
+          { "id": "quest_card", "component": "Card", "child": "reflection_layout" },
+          { "id": "quest_layout", "component": "Column", "children": ["quest_title", "quest_timer", "complete_button"] },
+          { "id": "quest_title", "component": "Text", "text": "Daily Quest: Define Your Goal", "variant": "h2" },
+          { "id": "quest_timer", "component": "Text", "text": "Estimated Time: 0-3 Hours" },
+          { "id": "complete_button", "component": "Button", "child": "btn_label", "action": { "event": { "name": "complete_quest" } } },
+          { "id": "btn_label", "component": "Text", "text": "Turn In Quest (Claim XP)" },
+          { "id": "input_surface", "component": "TextField", "placeholder": "Enter progress report or new vague goal..." },
+          { "id": "reflection_layout", "component": "Column", "children": ["reflection_title", "performance_picker", "submit_reflection_button"] },
+          { "id": "reflection_title", "component": "Text", "text": "End of Day Reflection (Estimate: 45m)", "variant": "h2" },
+          { "id": "performance_picker", "component": "ChoicePicker", "choices": ["Low (0-40)", "Medium (41-70)", "High (71-100)"], "selectedValue": "Low (0-40)" },
+          { "id": "submit_reflection_button", "component": "Button", "child": "submit_lbl", "action": { "event": { "name": "submit_score" } } },
+          { "id": "submit_lbl", "component": "Text", "text": "Submit Rating" }
+        ]
+      }
+    };
+
+    let selectedPickerValue = "Low (0-40)";
+
+    // Event logger helper
+    function logEvent(message) {
+      const el = document.getElementById("event-log");
+      el.innerText = `Event Triggered: ${message}`;
+      el.style.display = "block";
+      setTimeout(() => {
+        el.style.fadeOut;
+      }, 3000);
+    }
+
+    // A2UI Component Renderer Engine
+    function renderA2UI(layout) {
+      const shell = document.getElementById("emulator");
+      shell.innerHTML = "";
+      
+      const components = layout.updateComponents.components;
+      const compMap = {};
+      components.forEach(c => {
+        compMap[c.id] = c;
+      });
+
+      function buildDOM(id) {
+        const item = compMap[id];
+        if (!item) return null;
+
+        let el;
+        switch (item.component) {
+          case "Column":
+            el = document.createElement("div");
+            el.className = "a2ui-column";
+            if (item.children) {
+              item.children.forEach(childId => {
+                const childDOM = buildDOM(childId);
+                if (childDOM) el.appendChild(childDOM);
+              });
+            }
+            break;
+
+          case "Row":
+            el = document.createElement("div");
+            el.className = "a2ui-row";
+            if (item.children) {
+              item.children.forEach(childId => {
+                const childDOM = buildDOM(childId);
+                if (childDOM) el.appendChild(childDOM);
+              });
+            }
+            break;
+
+          case "Card":
+            el = document.createElement("div");
+            el.className = "a2ui-card";
+            if (item.child) {
+              const childDOM = buildDOM(item.child);
+              if (childDOM) el.appendChild(childDOM);
+            }
+            break;
+
+          case "Text":
+            el = document.createElement(item.variant === "h1" ? "h1" : (item.variant === "h2" ? "h2" : "p"));
+            el.className = item.variant === "h1" ? "a2ui-text-h1" : (item.variant === "h2" ? "a2ui-text-h2" : "a2ui-text-body");
+            el.innerText = item.text;
+            break;
+
+          case "Slider":
+            el = document.createElement("div");
+            el.className = "a2ui-slider-container";
+            const slider = document.createElement("div");
+            slider.className = "a2ui-slider";
+            const fill = document.createElement("div");
+            fill.className = "a2ui-slider-fill";
+            slider.appendChild(fill);
+            el.appendChild(slider);
+            break;
+
+          case "Button":
+            el = document.createElement("button");
+            el.className = `a2ui-button ${item.variant === 'warning' ? 'a2ui-button-warning' : 'a2ui-button-primary'}`;
+            if (item.child) {
+              const childDOM = buildDOM(item.child);
+              if (childDOM) el.appendChild(childDOM);
+            }
+            if (item.action) {
+              el.onclick = () => {
+                logEvent(JSON.stringify(item.action));
+              };
+            }
+            break;
+
+          case "TextField":
+            el = document.createElement("input");
+            el.type = "text";
+            el.className = "a2ui-textfield";
+            el.placeholder = item.placeholder || "";
+            break;
+
+          case "ChoicePicker":
+            el = document.createElement("div");
+            el.className = "choice-picker-container";
+            item.choices.forEach(choice => {
+              const option = document.createElement("div");
+              option.className = `choice-picker-option ${choice === selectedPickerValue ? 'selected' : ''}`;
+              
+              const circle = document.createElement("span");
+              circle.className = "radio-circle";
+              
+              const label = document.createElement("span");
+              label.innerText = choice;
+              
+              option.appendChild(circle);
+              option.appendChild(label);
+              
+              option.onclick = () => {
+                selectedPickerValue = choice;
+                // Re-render
+                renderA2UI(layout);
+                logEvent(`Selected score rating: ${choice}`);
+              };
+              
+              el.appendChild(option);
+            });
+            break;
+
+          default:
+            el = document.createElement("div");
+            el.innerText = `[Unknown: ${item.component}]`;
+        }
+
+        return el;
+      }
+
+      // Root component
+      const rootDOM = buildDOM("root");
+      if (rootDOM) {
+        shell.appendChild(rootDOM);
+      }
+    }
+
+    // Switch between states
+    function switchState(state) {
+      document.querySelectorAll('.control-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = event ? event.target : document.querySelector(`.control-btn[onclick="switchState('${state}')"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      document.getElementById("event-log").style.display = "none";
+
+      if (state === "initial") {
+        renderA2UI(initialLayout);
+      } else if (state === "warning") {
+        renderA2UI(warningLayout);
+      } else if (state === "reflection") {
+        renderA2UI(reflectionLayout);
+      }
+    }
+
+    // Render initial layout on load
+    window.onload = () => {
+      renderA2UI(initialLayout);
+    };
+  </script>
+</body>
+</html>

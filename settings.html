@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal Keeper - Settings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #080c14; --card-bg: rgba(20, 28, 47, 0.7); --card-border: rgba(255, 255, 255, 0.08);
+      --primary-gradient: linear-gradient(135deg, #6366f1, #4f46e5);
+      --text-main: #f3f4f6; --text-muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg-color); color: var(--text-main); min-height: 100vh; overflow: hidden; }
+    .app-layout { display: flex; min-height: 100vh; width: 100vw; overflow-x: hidden; }
+    .sidebar { width: 260px; background: rgba(15,17,26,0.95); border-right: 1px solid var(--card-border); display: flex; flex-direction: column; padding: 1.5rem 1rem; flex-shrink: 0; transition: width 0.3s ease; z-index: 100; }
+    .sidebar.collapsed { width: 80px; }
+    .sidebar-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; padding-left: 0.5rem; }
+    .menu-toggle { background: transparent; border: none; color: var(--text-main); font-size: 1.5rem; cursor: pointer; padding: 0.25rem; }
+    .logo-text { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.5px; color: #818cf8; white-space: nowrap; }
+    .sidebar.collapsed .logo-text { opacity: 0; pointer-events: none; }
+    .nav-menu { display: flex; flex-direction: column; gap: 0.75rem; }
+    .nav-item { display: flex; align-items: center; gap: 1rem; width: 100%; padding: 0.85rem 1rem; background: transparent; border: 1px solid transparent; border-radius: 12px; color: var(--text-muted); font-family: inherit; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.25s ease; text-align: left; white-space: nowrap; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.03); color: var(--text-main); }
+    .nav-item.active { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); color: #a5b4fc; }
+    .nav-icon { font-size: 1.2rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 24px; }
+    .sidebar.collapsed .nav-item span:not(.nav-icon) { display: none; }
+    .main-content { flex: 1; padding: 2.5rem; height: 100vh; overflow-y: auto; background: radial-gradient(circle at top right, rgba(99,102,241,0.05), transparent 40%), radial-gradient(circle at bottom left, rgba(139,92,246,0.03), transparent 30%); }
+    .dashboard-container { max-width: 760px; margin: 0 auto; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--card-border); border-radius: 20px; padding: 2.5rem; box-shadow: 0 20px 40px rgba(0,0,0,0.4); animation: pageFadeIn 0.35s ease-out; }
+    .dashboard-header { margin-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 1.25rem; }
+    .dashboard-title { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; }
+    .section-label { font-size: 0.95rem; font-weight: 600; color: #818cf8; margin: 1.75rem 0 0.6rem; }
+    .hint { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+    .active-box {
+      margin-top: 1rem; padding: 0.85rem 1.1rem; border-radius: 12px;
+      background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);
+      font-size: 0.92rem; color: #c7d2fe;
+    }
+    .active-box code { color: #fff; background: rgba(255,255,255,0.08); padding: 0.1rem 0.4rem; border-radius: 5px; }
+    .active-box .nokey { color: #fca5a5; }
+    label.field { display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 0.85rem; }
+    label.field span { display: block; margin-bottom: 0.35rem; }
+    select, input[type=password] {
+      width: 100%; padding: 0.7rem 0.85rem; background: rgba(255,255,255,0.04); border: 1px solid var(--card-border);
+      border-radius: 10px; color: var(--text-main); font-family: inherit; font-size: 0.95rem; outline: none;
+    }
+    select:focus, input:focus { border-color: #6366f1; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
+    .row input { flex: 1; min-width: 220px; }
+    .row select { flex: 1; min-width: 220px; }
+    .btn { padding: 0.7rem 1.2rem; border-radius: 10px; font-family: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; border: 1px solid var(--card-border); background: rgba(255,255,255,0.04); color: var(--text-main); white-space: nowrap; }
+    .btn:hover { background: rgba(255,255,255,0.08); }
+    .btn.primary { background: var(--primary-gradient); border: none; color: white; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .key-state { font-size: 0.78rem; margin-top: 0.3rem; }
+    .key-state.set { color: #6ee7b7; }
+    .key-state.unset { color: var(--text-muted); }
+    .status-line { margin-top: 1rem; font-size: 0.9rem; }
+    .result { margin-top: 1rem; padding: 0.85rem 1.1rem; border-radius: 10px; font-size: 0.9rem; display: none; }
+    .result.ok { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); color: #6ee7b7; display: block; }
+    .result.bad { background: rgba(244,63,94,0.1); border: 1px solid rgba(244,63,94,0.3); color: #fca5a5; display: block; }
+    code { font-family: ui-monospace, Menlo, monospace; background: rgba(255,255,255,0.06); padding: 0.1rem 0.4rem; border-radius: 5px; font-size: 0.85rem; }
+    @keyframes pageFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+  <script src="auth.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+        <span class="logo-text">A2UI Coach</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="add_goal.html" class="nav-item" id="nav-add-goal"><span class="nav-icon">＋</span> <span>Add Goal Page</span></a>
+        <a href="goal_pool.html" class="nav-item" id="nav-goal-pool"><span class="nav-icon">🎯</span> <span>Goal Pool Page</span></a>
+        <a href="task_pool.html" class="nav-item" id="nav-task-pool"><span class="nav-icon">📋</span> <span>Task Pool Page</span></a>
+        <a href="generate_tasks.html" class="nav-item" id="nav-generate-tasks"><span class="nav-icon">⚡</span> <span>Generate Daily Tasks</span></a>
+        <a href="experience.html" class="nav-item" id="nav-experience"><span class="nav-icon">📊</span> <span>Experience Profile</span></a>
+        <a href="settings.html" class="nav-item active" id="nav-settings"><span class="nav-icon">⚙</span> <span>Settings</span></a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+      <div class="dashboard-container">
+        <div class="dashboard-header"><div class="dashboard-title">Settings</div></div>
+
+        <div class="section-label">Account</div>
+        <p class="hint">The app works as a guest — your data stays in this browser. Sign in with Google (top-right of any page) to save your goals, tasks, and experience to your account so they follow you across devices and stay separate from other people.</p>
+        <div class="active-box" style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+          <span id="acct-email">Guest — not signed in</span>
+          <div id="acct-signin"></div>
+          <button type="button" id="acct-signout" onclick="AuthGate && AuthGate.signOut()" style="display:none;padding:0.5rem 1rem;border-radius:9px;border:1px solid var(--card-border,rgba(255,255,255,0.08));background:rgba(255,255,255,0.05);color:#fca5a5;font-family:inherit;font-weight:600;cursor:pointer;">Sign out</button>
+        </div>
+
+        <div class="section-label">AI provider</div>
+        <p class="hint">Choose which model generates tasks, and save the API key for each provider you want to use. Keys are stored in this browser and sent to the local server per request — fine for a local dev app, not a shared machine.</p>
+
+        <div class="active-box" id="active-box">…</div>
+
+        <label class="field"><span>Provider</span>
+          <select id="provider">
+            <option value="gemini">Gemini (Google)</option>
+            <option value="anthropic">Claude (Anthropic)</option>
+            <option value="openai">GPT (OpenAI)</option>
+          </select>
+        </label>
+
+        <div class="section-label">API keys</div>
+        <label class="field"><span>Gemini API key</span></label>
+        <div class="row">
+          <input type="password" id="key-gemini" placeholder="AI… or AQ…" autocomplete="off">
+          <button class="btn" onclick="saveKey('gemini')">Save</button>
+        </div>
+        <div class="key-state" id="state-gemini"></div>
+
+        <label class="field"><span>Anthropic (Claude) API key</span></label>
+        <div class="row">
+          <input type="password" id="key-anthropic" placeholder="sk-ant-…" autocomplete="off">
+          <button class="btn" onclick="saveKey('anthropic')">Save</button>
+        </div>
+        <div class="key-state" id="state-anthropic"></div>
+
+        <label class="field"><span>OpenAI (GPT) API key</span></label>
+        <div class="row">
+          <input type="password" id="key-openai" placeholder="sk-…" autocomplete="off">
+          <button class="btn" onclick="saveKey('openai')">Save</button>
+        </div>
+        <div class="key-state" id="state-openai"></div>
+
+        <div class="section-label">Model</div>
+        <p class="hint">Listed from the selected provider using its saved key. "Provider default" lets the server pick.</p>
+        <div class="row">
+          <select id="model-select"></select>
+          <button class="btn" id="refresh-btn" onclick="loadModels()">Refresh list</button>
+        </div>
+        <div class="status-line" id="status-line"></div>
+
+        <div class="row">
+          <button class="btn primary" id="test-btn" onclick="testModel()">Test selected model</button>
+        </div>
+        <div class="result" id="test-result"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const PROVIDERS = ["gemini", "anthropic", "openai"];
+    const LABELS = { gemini: "Gemini", anthropic: "Claude", openai: "GPT" };
+    const STATIC_MODELS = {
+      gemini: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-flash-latest", "gemini-2.0-flash"],
+      anthropic: ["claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5"],
+      openai: ["gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini"]
+    };
+    const $ = (id) => document.getElementById(id);
+    function toggleSidebar() { $("sidebar").classList.toggle("collapsed"); }
+    function getProvider() { return localStorage.getItem("llm_provider") || "gemini"; }
+    function keyFor(p) { return localStorage.getItem("api_key_" + p) || ""; }
+
+    function maskKey(k) {
+      if (!k) return "(not set)";
+      if (k.length <= 10) return "•".repeat(k.length);
+      return k.slice(0, 5) + "…" + k.slice(-4);
+    }
+
+    // The single source of truth — exactly what goal/task generation will send.
+    function updateActive() {
+      const p = getProvider();
+      const model = localStorage.getItem("llm_model") || "";
+      const key = keyFor(p);
+      const el = $("active-box");
+      el.innerHTML =
+        `Generation will use: <code>${LABELS[p]}</code> / <code>${model || "provider default"}</code> · ` +
+        (key ? `key <code>${maskKey(key)}</code>` : `<span class="nokey">no key set for ${LABELS[p]}</span>`);
+    }
+
+    function refreshKeyStates() {
+      PROVIDERS.forEach(p => {
+        const k = keyFor(p);
+        const el = $("state-" + p);
+        el.textContent = k ? `Saved: ${maskKey(k)}` : "No key saved";
+        el.className = "key-state " + (k ? "set" : "unset");
+      });
+    }
+
+    function saveKey(p) {
+      const v = $("key-" + p).value.trim();
+      if (v) localStorage.setItem("api_key_" + p, v);
+      else localStorage.removeItem("api_key_" + p);
+      refreshKeyStates();
+      updateActive();
+      $("test-result").className = "result";
+      if (p === getProvider()) loadModels();
+    }
+
+    function populate(models, def, enabled) {
+      const provider = getProvider();
+      const sel = $("model-select");
+      const current = localStorage.getItem("llm_model") || "";
+      const list = (models && models.length) ? models.slice() : (STATIC_MODELS[provider] || []);
+      if (current && !list.includes(current)) list.unshift(current);
+      sel.innerHTML = [`<option value="">Provider default${def ? " (" + def + ")" : ""}</option>`]
+        .concat(list.map(m => `<option value="${m}">${m}</option>`)).join("");
+      sel.value = current;
+      $("status-line").innerHTML = enabled
+        ? `Listed ${list.length} model(s) for ${LABELS[provider]}.`
+        : `<span style="color:#fca5a5;">No key saved for ${LABELS[provider]} — save one above to list its models.</span>`;
+    }
+
+    async function loadModels() {
+      const provider = getProvider(), key = keyFor(provider);
+      const btn = $("refresh-btn"); btn.disabled = true; const t = btn.textContent; btn.textContent = "…";
+      try {
+        const d = await (await fetch(`/models?provider=${encodeURIComponent(provider)}&key=${encodeURIComponent(key)}`)).json();
+        populate(d.models, d.default, d.enabled);
+      } catch (e) {
+        populate(STATIC_MODELS[provider], "", !!key);
+      } finally { btn.disabled = false; btn.textContent = t; }
+    }
+
+    async function testModel() {
+      // Save the dropdown choice first so Test checks EXACTLY what generation uses.
+      const model = $("model-select").value;
+      if (model) localStorage.setItem("llm_model", model); else localStorage.removeItem("llm_model");
+      updateActive();
+
+      const provider = getProvider(), key = keyFor(provider);
+      const btn = $("test-btn"), out = $("test-result");
+      btn.disabled = true; const t = btn.textContent; btn.textContent = "Testing…"; out.className = "result";
+      try {
+        const qs = `provider=${encodeURIComponent(provider)}&key=${encodeURIComponent(key)}` + (model ? `&model=${encodeURIComponent(model)}` : "");
+        const d = await (await fetch("/test_model?" + qs)).json();
+        out.textContent = (d.ok ? "✓ " : "✗ ") + d.message + "  (status " + d.status + ")"
+          + (d.ok ? "  — note: generating a goal makes one call too, but quota can still run out between checks." : "");
+        out.className = "result " + (d.ok ? "ok" : "bad");
+      } catch (e) {
+        out.textContent = "✗ Couldn't reach the server. Is it running?";
+        out.className = "result bad";
+      } finally { btn.disabled = false; btn.textContent = t; }
+    }
+
+    $("provider").addEventListener("change", () => {
+      localStorage.setItem("llm_provider", $("provider").value);
+      $("test-result").className = "result";
+      updateActive();
+      loadModels();
+    });
+    $("model-select").addEventListener("change", () => {
+      const v = $("model-select").value;
+      if (v) localStorage.setItem("llm_model", v); else localStorage.removeItem("llm_model");
+      updateActive();
+      $("test-result").className = "result";
+    });
+
+    window.onload = () => {
+      if (window.AuthGate && AuthGate.signedIn && AuthGate.signedIn()) {
+        const e = $("acct-email"); if (e) e.textContent = AuthGate.email() || "Signed in";
+        const b = $("acct-signout"); if (b) b.style.display = "";
+      } else if (window.AuthGate && AuthGate.mountButton) {
+        AuthGate.mountButton($("acct-signin"), { theme: "filled_blue", size: "large", shape: "pill", text: "signin_with" });
+      }
+      $("provider").value = getProvider();
+      PROVIDERS.forEach(p => { $("key-" + p).value = keyFor(p); });
+      refreshKeyStates();
+      updateActive();
+      loadModels();
+    };
+  </script>
+</body>
+</html>
