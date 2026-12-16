@@ -221,7 +221,7 @@ class AdaptiveCoachingEngine:
         if any(kw in goal_lower for kw in ["operating system", "kernel", "bootloader"]):
             hours = 90.0
             reasoning = (
-                "Based on online developer community benchmarks (e.g. Reddit r/osdev guides): "
+                "Rough estimate based on fixed rules: "
                 "writing a bootloader and basic kernel requires ~15 hours of cross-compiler setup, "
                 "~35 hours of x86 GDT/IDT register configuration, and ~40 hours of device driver debugging."
             )
@@ -241,7 +241,7 @@ class AdaptiveCoachingEngine:
         if any(kw in goal_lower for kw in ["kaggle", "dataset", "pipeline"]):
             hours = 18.0
             reasoning = (
-                "Based on Kaggle beginner tracks and ML onboarding logs: "
+                "Rough estimate based on fixed rules: "
                 "exploring datasets and visual analysis takes ~6 hours, "
                 "building baseline pipeline code takes ~6 hours, and evaluation/parameter tuning takes ~6 hours."
             )
@@ -261,7 +261,7 @@ class AdaptiveCoachingEngine:
         words = goal_statement.split()
         calculated_hours = float(min(max(len(words) * 2.5 + 5.0, 6.0), 60.0))
         reasoning = (
-            f"Based on online training logs and learning curve benchmarks: "
+            "Rough estimate based on fixed rules: "
             f"mastering the core components for '{goal_statement}' requires approximately {calculated_hours:.1f} hours "
             f"of deliberate study, structured practice, and review cycles."
         )
